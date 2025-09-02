@@ -43,7 +43,6 @@ const GameScreen = ({ navigation }) => {
     if (!state.gameStarted && state.gameMode && state.gameType) {
       dispatch({
         type: actions.START_GAME,
-        payload: { allCards: cardsDatabase },
       });
     }
   }, [state.gameMode, state.gameType, state.gameStarted]);
@@ -349,10 +348,27 @@ const GameScreen = ({ navigation }) => {
 
   // Se o jogo não foi iniciado ainda, mostrar loading
   if (!state.gameStarted || !state.currentCard) {
+    // Debug para identificar o problema
+    console.log('GameScreen Debug:', {
+      gameStarted: state.gameStarted,
+      gameMode: state.gameMode,
+      gameType: state.gameType,
+      selectedCategory: state.selectedCategory,
+      cards: state.cards?.length || 0,
+      currentCard: state.currentCard
+    });
+    
     return (
       <SafeAreaView style={globalStyles.safeArea}>
         <View style={[globalStyles.centerContent, dynamicStyles.container]}>
-          <Text style={[typography.title, { color: colors.text }]}>Preparando jogo...</Text>
+          <Text style={[typography.title, { color: colors.text, marginBottom: spacing.md }]}>
+            Preparando jogo...
+          </Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            {state.gameType === 'focado' && state.selectedCategory ? 
+              `Carregando cartas de ${state.selectedCategory}` : 
+              'Carregando cartas aleatórias'}
+          </Text>
         </View>
       </SafeAreaView>
     );

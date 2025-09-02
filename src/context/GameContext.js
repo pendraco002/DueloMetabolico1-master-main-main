@@ -1,5 +1,6 @@
 import { createContext, useContext, useReducer } from 'react';
 import { shuffleCards, getCardsByCategory } from '../data/database.js';
+import { cardsDatabase } from '../data/cardsDatabase.js';
 
 // Estado inicial do jogo
 const initialState = {
@@ -97,11 +98,28 @@ const gameReducer = (state, action) => {
 
       if (state.gameType === 'rapido') {
         // Duelo rápido: 10 cartas aleatórias
-        gameCards = shuffleCards(action.payload.allCards).slice(0, 10);
+        gameCards = shuffleCards(cardsDatabase).slice(0, 10);
       } else if (state.gameType === 'focado' && state.selectedCategory) {
         // Prática focada: cartas da categoria selecionada
         const categoryCards = getCardsByCategory(state.selectedCategory);
-        gameCards = shuffleCards(categoryCards).slice(0, 15); // Máximo 15 cartas por categoria
+        console.log('Cartas da categoria:', {
+          categoria: state.selectedCategory,
+          totalCartas: categoryCards.length
+        });
+        
+        if (categoryCards.length === 0) {
+          console.error('Nenhuma carta encontrada para a categoria:', state.selectedCategory);
+          // Usar todas as cartas como fallback
+          gameCards = shuffleCards(cardsDatabase).slice(0, 15);
+        } else {
+          gameCards = shuffleCards(categoryCards).slice(0, Math.min(15, categoryCards.length));
+        }
+      }
+
+      // Verificar se há cartas para jogar
+      if (gameCards.length === 0) {
+        console.error('Nenhuma carta disponível para o jogo');
+        return state;
       }
 
       // Ensure scores are properly initialized

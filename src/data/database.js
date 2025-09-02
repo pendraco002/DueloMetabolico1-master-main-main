@@ -76,12 +76,13 @@ export const getCategories = () => {
 };
 
 // Função para obter cartas por categoria
-export const getCardsByCategory = (categoryId) => {
-  if (!categoryId) {
-    return cards;
+export const getCardsByCategory = (categoryName) => {
+  if (!categoryName) {
+    return cardsDatabase;
   }
   
-  return cards.filter(card => card.category === categoryId);
+  // Filtrar diretamente do cardsDatabase usando o nome da categoria
+  return cardsDatabase.filter(card => card.categoria === categoryName);
 };
 
 // Função para embaralhar cartas
